@@ -104,10 +104,33 @@ export function BackendApiDocs() {
             </div>
           ))}
         </div>
-        <div className="mt-6 p-4 bg-muted rounded-lg">
+        <div className="mt-6 p-4 bg-accent/10 rounded-lg border border-accent/20">
+          <div className="flex items-center gap-2 mb-3">
+            <Code className="w-4 h-4 text-accent" />
+            <p className="font-semibold text-sm">Ready-to-Use Backend Available!</p>
+          </div>
+          <div className="text-sm text-muted-foreground space-y-2 mb-3">
+            <p>
+              📦 A complete backend implementation is available in the project files
+            </p>
+            <p>
+              🚀 Check the <code className="bg-muted px-1 rounded">backend-starter/</code> directory for a production-ready Node.js server
+            </p>
+            <p>
+              ⚡ Includes authentication, photo upload, feed generation, and all required endpoints
+            </p>
+          </div>
+          <div className="text-xs text-muted-foreground border-t border-accent/10 pt-2">
+            <p className="font-medium mb-1">Quick Setup:</p>
+            <p>1. Navigate to backend-starter/ directory</p>
+            <p>2. Run: <code className="bg-muted px-1 rounded">npm install && npm start</code></p>
+            <p>3. Your backend will be available at http://localhost:3000</p>
+          </div>
+        </div>
+        <div className="mt-4 p-4 bg-muted rounded-lg">
           <div className="flex items-center gap-2 mb-2">
             <Code className="w-4 h-4" />
-            <p className="font-semibold text-sm">Getting Started</p>
+            <p className="font-semibold text-sm">Custom Implementation Guide</p>
           </div>
           <div className="text-sm text-muted-foreground space-y-2">
             <p>
