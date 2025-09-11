@@ -68,14 +68,21 @@ export function PhotoUpload({ backendUrl, token, onUploadComplete }: PhotoUpload
 
       xhr.addEventListener('load', () => {
         if (xhr.status === 200 || xhr.status === 201) {
-          toast.success('Photo uploaded successfully!')
-          setIsOpen(false)
-          setSelectedFile(null)
-          setCaption('')
-          setPreviewUrl(null)
-          setUploadProgress(0)
-          onUploadComplete()
+          try {
+            const response = JSON.parse(xhr.responseText)
+            toast.success('Photo uploaded successfully!')
+            setIsOpen(false)
+            setSelectedFile(null)
+            setCaption('')
+            setPreviewUrl(null)
+            setUploadProgress(0)
+            onUploadComplete()
+          } catch (error) {
+            console.error('Error parsing upload response:', error)
+            toast.error('Upload completed but failed to process response')
+          }
         } else {
+          console.error('Upload failed with status:', xhr.status)
           toast.error('Upload failed. Please try again.')
         }
         setIsUploading(false)

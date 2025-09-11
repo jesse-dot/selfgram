@@ -46,9 +46,17 @@ export function PhotoFeed({ backendUrl, token, refreshTrigger }: PhotoFeedProps)
 
       if (response.ok) {
         const data = await response.json()
-        setPhotos(prev => reset ? data.photos : [...prev, ...data.photos])
-        setHasMore(data.hasMore)
+        console.log('Feed response:', data) // Debug log
+        
+        // Handle both possible response formats
+        const photosData = data.photos || data
+        const hasMoreData = data.hasMore !== undefined ? data.hasMore : photosData.length === 10
+        
+        setPhotos(prev => reset ? photosData : [...prev, ...photosData])
+        setHasMore(hasMoreData)
         setPage(pageNum)
+      } else {
+        console.error('Failed to load photos, status:', response.status)
       }
     } catch (error) {
       console.error('Failed to load photos:', error)
@@ -67,17 +75,20 @@ export function PhotoFeed({ backendUrl, token, refreshTrigger }: PhotoFeedProps)
       })
 
       if (response.ok) {
+        const data = await response.json()
         setPhotos(prev =>
           prev.map(photo =>
             photo.id === photoId
               ? {
                   ...photo,
-                  isLiked: !photo.isLiked,
-                  likes: photo.isLiked ? photo.likes - 1 : photo.likes + 1,
+                  isLiked: data.liked,
+                  likes: data.likesCount,
                 }
               : photo
           )
         )
+      } else {
+        console.error('Failed to like photo, status:', response.status)
       }
     } catch (error) {
       console.error('Failed to like photo:', error)
@@ -160,6 +171,10 @@ export function PhotoFeed({ backendUrl, token, refreshTrigger }: PhotoFeedProps)
                 alt={photo.caption}
                 className="w-full h-auto rounded-lg object-cover"
                 style={{ maxHeight: '500px' }}
+                onError={(e) => {
+                  console.error('Image failed to load:', `${backendUrl}${photo.imageUrl}`)
+                  e.currentTarget.style.display = 'none'
+                }}
               />
             </div>
 

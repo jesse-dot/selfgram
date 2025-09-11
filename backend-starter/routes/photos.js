@@ -92,11 +92,12 @@ router.get('/feed', authenticateToken, async (req, res) => {
     // Format photos for frontend
     const formattedPhotos = photos.map(photo => ({
       id: photo.id,
-      imageUrl: `${req.protocol}://${req.get('host')}/uploads/optimized-${path.basename(photo.image_url)}`,
-      thumbnailUrl: `${req.protocol}://${req.get('host')}/uploads/thumb-${path.basename(photo.image_url)}`,
+      imageUrl: `/uploads/optimized-${path.basename(photo.image_url)}`,
+      thumbnailUrl: `/uploads/thumb-${path.basename(photo.image_url)}`,
       caption: photo.caption,
-      likesCount: photo.likes_count || 0,
+      likes: photo.likes_count || 0,
       isLiked: photo.is_liked === 1,
+      comments: 0, // TODO: Implement comments
       createdAt: photo.created_at,
       user: {
         id: photo.user_id,
@@ -141,19 +142,18 @@ router.post('/', authenticateToken, upload.single('photo'), async (req, res) => 
     })
     
     res.status(201).json({
-      photo: {
-        id: photo.id,
-        imageUrl: `${req.protocol}://${req.get('host')}/uploads/optimized-${req.file.filename}`,
-        thumbnailUrl: `${req.protocol}://${req.get('host')}/uploads/thumb-${req.file.filename}`,
-        caption: photo.caption,
-        likesCount: 0,
-        isLiked: false,
-        createdAt: photo.created_at,
-        user: {
-          id: userId,
-          username: req.user.username,
-          avatar: req.user.avatar_url
-        }
+      id: photo.id,
+      imageUrl: `/uploads/optimized-${req.file.filename}`,
+      thumbnailUrl: `/uploads/thumb-${req.file.filename}`,
+      caption: photo.caption,
+      likes: 0,
+      isLiked: false,
+      comments: 0,
+      createdAt: photo.created_at,
+      user: {
+        id: userId,
+        username: req.user.username,
+        avatar: req.user.avatar_url
       }
     })
     
@@ -184,15 +184,24 @@ router.post('/:id/like', authenticateToken, async (req, res) => {
     // Check if already liked
     const existingLike = await db.findLike(userId, photoId)
     
+    let liked = false
     if (existingLike) {
       // Unlike
       await db.removeLike(userId, photoId)
-      res.json({ liked: false })
+      liked = false
     } else {
       // Like
       await db.createLike(userId, photoId)
-      res.json({ liked: true })
+      liked = true
     }
+    
+    // Get updated photo details with new like count
+    const updatedPhoto = await db.getPhotoWithDetails(photoId, userId)
+    
+    res.json({ 
+      liked,
+      likesCount: updatedPhoto.likes_count || 0
+    })
     
   } catch (error) {
     console.error('Like toggle error:', error)
@@ -213,11 +222,12 @@ router.get('/:id', authenticateToken, async (req, res) => {
     
     const formattedPhoto = {
       id: photo.id,
-      imageUrl: `${req.protocol}://${req.get('host')}/uploads/optimized-${path.basename(photo.image_url)}`,
-      thumbnailUrl: `${req.protocol}://${req.get('host')}/uploads/thumb-${path.basename(photo.image_url)}`,
+      imageUrl: `/uploads/optimized-${path.basename(photo.image_url)}`,
+      thumbnailUrl: `/uploads/thumb-${path.basename(photo.image_url)}`,
       caption: photo.caption,
-      likesCount: photo.likes_count || 0,
+      likes: photo.likes_count || 0,
       isLiked: photo.is_liked === 1,
+      comments: 0,
       createdAt: photo.created_at,
       user: {
         id: photo.user_id,
@@ -226,7 +236,7 @@ router.get('/:id', authenticateToken, async (req, res) => {
       }
     }
     
-    res.json({ photo: formattedPhoto })
+    res.json(formattedPhoto)
     
   } catch (error) {
     console.error('Photo fetch error:', error)
