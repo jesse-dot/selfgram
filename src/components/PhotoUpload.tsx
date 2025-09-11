@@ -112,13 +112,17 @@ export function PhotoUpload({ backendUrl, token, onUploadComplete }: PhotoUpload
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogTrigger asChild>
-        <Button size="sm" className="gap-2">
-          <Camera className="w-4 h-4" />
-          Upload
-        </Button>
-      </DialogTrigger>
+    <>
+      <Button 
+        size="sm" 
+        className="gap-2"
+        onClick={() => setIsOpen(true)}
+      >
+        <Camera className="w-4 h-4" />
+        Upload
+      </Button>
+      
+      <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Upload Photo</DialogTitle>
@@ -220,7 +224,8 @@ export function PhotoUpload({ backendUrl, token, onUploadComplete }: PhotoUpload
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
