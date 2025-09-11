@@ -17,11 +17,18 @@ const PORT = process.env.PORT || 3000
 // Security middleware
 app.use(helmet())
 
-// Rate limiting
+// Configure app to trust proxy headers (needed for Tailscale and other reverse proxies)
+app.set('trust proxy', true)
+
+// Rate limiting with proxy support
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs
-  message: 'Too many requests from this IP, please try again later'
+  message: 'Too many requests from this IP, please try again later',
+  // Configure to handle proxy headers correctly
+  trustProxy: true,
+  // Skip rate limiting if we can't determine the real IP
+  skipFailedRequests: true
 })
 app.use(limiter)
 
