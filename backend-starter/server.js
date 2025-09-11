@@ -14,6 +14,13 @@ const userRoutes = require('./routes/users')
 const app = express()
 const PORT = process.env.PORT || 3000
 
+// Validate required environment variables
+if (!process.env.JWT_SECRET) {
+  console.error('❌ ERROR: JWT_SECRET environment variable is required')
+  console.error('Please create a .env file with JWT_SECRET=your-secret-key')
+  process.exit(1)
+}
+
 // Security middleware
 app.use(helmet())
 

@@ -29,6 +29,11 @@ const validateLogin = [
 // Register new user
 router.post('/register', validateRegistration, async (req, res) => {
   try {
+    if (!process.env.JWT_SECRET) {
+      console.error('JWT_SECRET environment variable is not set')
+      return res.status(500).json({ error: 'Server configuration error' })
+    }
+
     // Check validation errors
     const errors = validationResult(req)
     if (!errors.isEmpty()) {
@@ -90,6 +95,11 @@ router.post('/register', validateRegistration, async (req, res) => {
 // Login user
 router.post('/login', validateLogin, async (req, res) => {
   try {
+    if (!process.env.JWT_SECRET) {
+      console.error('JWT_SECRET environment variable is not set')
+      return res.status(500).json({ error: 'Server configuration error' })
+    }
+
     // Check validation errors
     const errors = validationResult(req)
     if (!errors.isEmpty()) {
@@ -145,6 +155,11 @@ router.post('/login', validateLogin, async (req, res) => {
 // Verify token endpoint (optional)
 router.get('/verify', async (req, res) => {
   try {
+    if (!process.env.JWT_SECRET) {
+      console.error('JWT_SECRET environment variable is not set')
+      return res.status(500).json({ error: 'Server configuration error' })
+    }
+
     const authHeader = req.headers['authorization']
     const token = authHeader && authHeader.split(' ')[1]
 

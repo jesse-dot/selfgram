@@ -18,12 +18,14 @@ PicHub is a decentralized photo sharing platform where users can host their own 
 
 ```bash
 PORT=3000
-JWT_SECRET=your-secure-jwt-secret
+JWT_SECRET=your-secure-jwt-secret  # CRITICAL: Must be set for JWT tokens to work
 DATABASE_URL=your-database-connection-string
 UPLOAD_DIR=./uploads
 MAX_FILE_SIZE=10485760  # 10MB in bytes
 CORS_ORIGIN=*  # Set to your frontend domain in production
 ```
+
+**Important**: The `JWT_SECRET` environment variable is required for the authentication system to work. If not set, the server will exit with an error on startup.
 
 ## Database Schema
 

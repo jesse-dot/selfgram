@@ -3,6 +3,11 @@ const db = require('../database/db')
 
 async function authenticateToken(req, res, next) {
   try {
+    if (!process.env.JWT_SECRET) {
+      console.error('JWT_SECRET environment variable is not set')
+      return res.status(500).json({ error: 'Server configuration error' })
+    }
+
     const authHeader = req.headers['authorization']
     const token = authHeader && authHeader.split(' ')[1] // Bearer TOKEN
     

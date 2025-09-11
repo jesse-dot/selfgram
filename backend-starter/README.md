@@ -26,6 +26,7 @@ A complete, production-ready backend server for the PicHub decentralized photo s
    ```bash
    cp .env.example .env
    # Edit .env with your configuration
+   # IMPORTANT: Make sure JWT_SECRET is set to a secure value
    ```
 
 3. **Start the server:**
